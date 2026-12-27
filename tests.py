@@ -146,5 +146,31 @@ class TestPyOfLife(unittest.TestCase):
             ]
         )
 
+    def test_blinker_at_grid_edges(self):
+        vertical = [
+            [False, True, False],
+            [False, True, False],
+            [False, True, False],
+        ]
+        grid = Grid(3, 3, [row.copy() for row in vertical])
+        grid.compute_next_generation()
+        self.assertEqual(grid.grid, [
+            [False, False, False],
+            [True, True, True],
+            [False, False, False],
+        ])
+        grid.compute_next_generation()
+        self.assertEqual(grid.grid, vertical)
+
+    def test_single_row_and_column(self):
+        row = Grid(1, 3, [[True, True, True]])
+        row.compute_next_generation()
+        self.assertEqual(row.grid, [[False, True, False]])
+
+        column = Grid(3, 1, [[True], [True], [True]])
+        column.compute_next_generation()
+        self.assertEqual(column.grid, [[False], [True], [False]])
+
+
 if __name__ == '__main__':
     unittest.main()

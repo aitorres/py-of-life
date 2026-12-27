@@ -6,10 +6,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Final
 
-DISPLACEMENT_MATRIX: Final[set[tuple[int, int]]] = set(
-    (i, j) for i in [-1, 0, 1] for j in [-1, 0, 1]
-) - {(0, 0)}
-
 
 @dataclass
 class Grid:
@@ -48,18 +44,32 @@ class Grid:
             return False
 
     def compute_next_generation(self) -> None:
-        live_neighbors_counts: list[list[int]] = [[0] * self.width for _ in range(self.height)]
+        # Pad both ends so contributions outside the grid are discarded.
+        above = [0] * (self.width + 2)
+        current = [0] * (self.width + 2)
 
-        for i in range(self.height):
-            for j in range(self.width):
-                if self.grid[i][j]:
-                    for x, y in DISPLACEMENT_MATRIX:
-                        if self.validate_grid_position(i + x, j + y):
-                            live_neighbors_counts[i + x][j + y] += 1
+        for i in range(self.height + 1):
+            below = [0] * (self.width + 2)
+            if i < self.height:
+                for j, alive in enumerate(self.grid[i], start=1):
+                    if alive:
+                        above[j - 1] += 1
+                        above[j] += 1
+                        above[j + 1] += 1
+                        current[j - 1] += 1
+                        current[j + 1] += 1
+                        below[j - 1] += 1
+                        below[j] += 1
+                        below[j + 1] += 1
 
-        for i in range(self.height):
-            for j in range(self.width):
-                self.grid[i][j] = self.compute_cell_state(self.grid[i][j], live_neighbors_counts[i][j])
+            # Row i - 1 has now contributed to all its neighbors and received
+            # its final counts. The extra iteration flushes the bottom row.
+            if i > 0:
+                row = self.grid[i - 1]
+                for j, alive in enumerate(row):
+                    row[j] = self.compute_cell_state(alive, above[j + 1])
+
+            above, current = current, below
 
     def print_grid(self) -> None:
         board_separator: Final[str] = " " + "＿" * (self.width + 1) + "\n"
