@@ -2,11 +2,11 @@
 
 Python implementation of Conway's Game of Life using no dependency other than Python's standard library.
 
-Tested against Python 3.9 through 3.14.
+Tested against Python 3.11 through 3.15.
 
 ## Installation
 
-No need to install anything else! If you've got Python 3.9+ on your system, then just clone the repo
+No need to install anything else! If you've got Python 3.11+ on your system, then just clone the repo
 (or copy the content of [py_of_life.py](./py_of_life.py) over to a local file).
 
 ## Usage
