@@ -137,4 +137,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.stdout.write(
+            "\tKeyboard interrupt received, terminating!\n"
+        )
+        sys.exit(1)
